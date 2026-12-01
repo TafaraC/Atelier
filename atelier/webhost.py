@@ -34,13 +34,14 @@ def fetch(store, pid):
 def command(store, op, data):
     if op == "library":
         docs = store.projects()
-        if not docs:
-            docs = [example_project(store)]
         return {"projects": [d["records"][d["id"]] for d in docs], "fields": FIELDS}
     if op == "example":
         return fetch(store, example_project(store)["id"])
     if op == "create":
-        doc = project(data["name"])
+        name = data["name"].strip()
+        if not name:
+            raise ValueError("Enter a project name.")
+        doc = project(name)
     elif op == "import":
         doc = clone(store.unpack(base64.b64decode(data["archive"], validate=True)))
     elif op == "asset":

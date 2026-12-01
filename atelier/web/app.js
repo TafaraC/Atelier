@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 export const state = {
   doc: null,
   revision: "",
-  page: "home",
+  page: "projects",
   board: null,
   selected: null,
   layer: null,
@@ -542,9 +542,18 @@ function inspect(parent, r) {
   );
 }
 export function render() {
-  if (!state.doc) return;
   const main = $("#main");
   main.replaceChildren();
+  const atLibrary = !state.doc;
+  document.querySelectorAll("[data-page], nav hr, #share").forEach(n => n.hidden = atLibrary);
+  if (atLibrary) {
+    document.title = "Projects · Atelier";
+    $("#crumb").textContent = "";
+    $("#status").textContent = "";
+    $("#projects").setAttribute("aria-current", "page");
+    return projectList(main);
+  }
+  $("#projects").removeAttribute("aria-current");
   const r = get(state.board);
   $("#crumb").textContent = get(state.doc.id).name;
   document.title = (r?.name || get(state.doc.id).name) + " Ã‚Â· Atelier";
@@ -584,14 +593,42 @@ export function render() {
 }
 async function projects() {
   library = await api("library");
-  const id = await choose(
-    "Open project",
-    library.projects.map((p) => [
-      p.id,
-      p.name + (p.archived ? " (archived)" : ""),
-    ]),
-  );
-  if (id) load(await api("open", { id }));
+  fieldSets = library.fields;
+  Object.assign(state, { doc: null, revision: "", undo: [], redo: [] });
+  go("projects");
+}
+
+async function createProject() {
+  const v = await form("New project", [["name", "Project name"]], "Create");
+  if (v) load(await api("create", v));
+}
+
+function projectList(main) {
+  const page = el("section", "page");
+  main.append(page);
+  const heading = add(el("div", "section"), el("h1", "", "Projects"),
+    btn("New project", createProject, "primary"));
+  page.append(heading);
+  const active = library.projects.filter(p => !p.archived);
+  const archived = library.projects.filter(p => p.archived);
+  function entries(items) {
+    const list = el("div", "entries");
+    for (const p of items) {
+      const entry = btn("", async () => load(await api("open", { id: p.id })), "entry");
+      add(entry, el("strong", "", p.name), el("span", "", "Open"));
+      list.append(entry);
+    }
+    return list;
+  }
+  if (active.length) page.append(entries(active));
+  else page.append(el("p", "muted", archived.length ? "No active projects." : "Create your first project or explore the Ashwood example."));
+  if (archived.length) {
+    const details = el("details");
+    add(details, el("summary", "", "Archived projects (" + archived.length + ")"), entries(archived));
+    page.append(details);
+  }
+  page.append(add(el("div", "row"),
+    btn("Open Ashwood example", async () => load(await api("example")))));
 }
 function download(href, name) {
   const a = el("a");
@@ -602,10 +639,7 @@ function download(href, name) {
 async function actions() {
   const commands = {
     "Project overview": () => go("home"),
-    "New project": async () => {
-      const v = await form("New project", [["name", "Project name"]], "Create");
-      if (v) load(await api("create", v));
-    },
+    "New project": createProject,
     "Open project": projects,
     "Open Ashwood example": async () => load(await api("example")),
     "Project properties": () => properties(get(state.doc.id)),
@@ -656,7 +690,8 @@ async function actions() {
     };
   const action = await choose(
     "Studio actions",
-    Object.keys(commands).map((k) => [k, k]),
+    (state.doc ? Object.keys(commands) : ["New project", "Open Ashwood example",
+      "Import project archive", "Close local app"]).map((k) => [k, k]),
   );
   if (action) await commands[action]();
 }
@@ -782,7 +817,7 @@ function design(value) {
   const u = new URL(location.href);
   u.searchParams.set("design", value);
   history.replaceState(null, "", u);
-  if (state.doc) render();
+  if (library) render();
 }
 design(
   new URLSearchParams(location.search).get("design") === "studio"
@@ -794,7 +829,7 @@ $("#appearance").onclick = () =>
 document
   .querySelectorAll("[data-page]")
   .forEach((b) => (b.onclick = () => go(b.dataset.page)));
-$("#brand").onclick = () => go("home");
+$("#brand").onclick = () => projects().catch(report);
 $("#share").onclick = () => go("cloud");
 $("#projects").onclick = () => projects().catch(report);
 $("#actions").onclick = () => actions().catch(report);
@@ -807,13 +842,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 try {
-  library = await api("library");
-  fieldSets = library.fields;
-  load(
-    await api("open", {
-      id: (library.projects.find((p) => !p.archived) || library.projects[0]).id,
-    }),
-  );
+  await projects();
 } catch (e) {
   report(e);
 }
