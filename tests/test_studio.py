@@ -39,6 +39,47 @@ class Desktop(unittest.TestCase):
         c.release(SimpleNamespace(x=360,y=230))
         return self.app.selected
 
+    def test_example_fits_after_notebook_returns_to_hidden_editor(self):
+        app=self.app
+        app.withdraw()
+        app.open_example()
+        app.deiconify()
+        app.update()
+        canvas=app.canvas
+        def fitted():
+            return min(canvas.winfo_width()/724,canvas.winfo_height()/543)
+        self.assertAlmostEqual(canvas.cam.zoom,fitted())
+        self.assertGreater(canvas.map_image.width(),150)
+        app.geometry("1000x620")
+        app.update()
+        self.assertAlmostEqual(canvas.cam.zoom,fitted())
+        canvas.zoom_at(1.13)
+        manual_zoom=canvas.cam.zoom
+        app.geometry("1200x740")
+        app.update()
+        self.assertEqual(canvas.cam.zoom,manual_zoom)
+
+    def test_import_map_then_draw_replace_undo_and_reopen(self):
+        from atelier.maps import import_map, current_map
+        app=self.app
+        self.level("2D")
+        path=Path(__file__).resolve().parents[1]/"atelier"/"ashwood.png"
+        import_map(app,path)
+        plate=current_map(app)
+        self.assertTrue(app.locked(plate["id"]))
+        self.assertNotEqual(plate["layer"],app.layer)
+        room=self.drag("Room")
+        coordinates=app.rows[room]["pos"][:]
+        import_map(app,path.with_name("bridge.png"))
+        self.assertEqual(current_map(app)["id"],plate["id"])
+        self.assertNotEqual(current_map(app)["asset"],plate["asset"])
+        self.assertEqual(app.rows[room]["pos"],coordinates)
+        app.undo()
+        self.assertEqual(current_map(app)["asset"],plate["asset"])
+        reopened=self.store.projects()[0]
+        self.assertEqual(reopened,app.doc)
+        self.assertEqual(self.store.unpack(self.store.pack(reopened)),reopened)
+
     def test_workspace_roundtrip(self):
         a=self.app
         planar=self.level("2D")

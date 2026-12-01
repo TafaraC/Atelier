@@ -8,9 +8,14 @@ $windowed = Join-Path (Split-Path $runtime) 'pythonw.exe'
 if (-not (Test-Path -LiteralPath $windowed)) { throw 'The Python installation needs pythonw.exe.' }
 $package = Join-Path $Destination 'atelier'
 New-Item -ItemType Directory -Force -Path $package | Out-Null
-Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'atelier') -Filter '*.py' -File |
+Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'atelier') -File |
+    Where-Object { $_.Extension -in '.py', '.png', '.cs', '.xaml' } |
     Copy-Item -Destination $package -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination $Destination -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'atelier/web') -Destination $package -Recurse -Force
+foreach ($launcher in 'Launch Atelier.cmd', 'Launch Studio.cmd') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $launcher) -Destination $Destination -Force
+}
 if (-not $SkipShortcut) {
     $programs = [Environment]::GetFolderPath('Programs')
     $shell = New-Object -ComObject WScript.Shell
@@ -21,4 +26,5 @@ if (-not $SkipShortcut) {
     $shortcut.Save()
 }
 Write-Output "Installed Atelier in $Destination"
+
 

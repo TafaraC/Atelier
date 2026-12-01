@@ -86,6 +86,7 @@ def draw(a,items):
             x,y=c.cam.screen(n["pos"])
             tags=("id:"+n["id"],)
             c.create_rectangle(x-66,y-26,x+66,y+26,fill=a.paper,outline=c.outline(n),width=2,tags=tags)
+            c.create_rectangle(x-65,y-25,x-59,y+25,fill=a.chapter_ink["graph"],outline="",tags=tags)
             c.create_text(x,y-8,text=a.rows[key]["kind"].upper(),font=("Consolas",8),fill=a.ink,tags=tags)
             c.create_text(x,y+9,text=a.rows[key]["name"],width=126,fill=a.ink,tags=tags)
     else:
@@ -103,7 +104,7 @@ def draw(a,items):
                 end,_=c.cam.screen([(e["end"]-origin)*spacing,0])
                 tags=("id:"+e["id"],)
                 ev=a.rows[e["entity"]]
-                c.create_rectangle(x-4,y-6,max(end,x)+4,y+6,fill="#a67758",outline=c.outline(e),tags=tags)
+                c.create_rectangle(x-4,y-6,max(end,x)+4,y+6,fill=a.chapter_ink["timeline"],outline=c.outline(e),tags=tags)
                 c.create_text(x,y+16,text=ev["name"],anchor="w",fill=c.outline(e),tags=tags)
                 c.create_text(x,y+33,text=ev.get("date") or f"{e['start']:g} {unit}",anchor="w",fill=a.ink,tags=tags)
 

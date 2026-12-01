@@ -1,5 +1,9 @@
 @echo off
 cd /d "%~dp0"
-python -m atelier
-if errorlevel 1 pause
-
+where pythonw.exe >nul 2>nul
+if errorlevel 1 (
+    python -m atelier
+    if errorlevel 1 pause
+) else (
+    start "" pythonw.exe -m atelier
+)

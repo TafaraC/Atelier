@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Atelier · Game design studio</title>
+    <link rel="stylesheet" href="atelier.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <header>
+      <button id="brand">Atelier</button><span id="crumb"></span>
+      <div class="spacer"></div>
+      <span id="status" role="status"></span
+      ><button id="projects">Projects</button
+      ><button id="share">Collaboration</button
+      ><button id="actions">Actions</button>
+    </header>
+    <div class="shell">
+      <nav aria-label="Workspace">
+        <button data-page="home">Project overview</button
+        ><button data-page="levels">Levels</button
+        ><button data-page="profiles">Characters</button
+        ><button data-page="history">History &amp; lore</button>
+        <hr />
+        <button data-page="explorer">Project explorer</button
+        ><button id="appearance">Switch design</button>
+      </nav>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <dialog id="modal">
+      <form>
+        <h2></h2>
+        <div class="fields"></div>
+        <p class="error" role="alert"></p>
+        <footer>
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary" type="submit">Save</button>
+        </footer>
+      </form>
+    </dialog>
+    <input id="upload" type="file" hidden />
+    <div id="notice" role="alert"></div>
+  </body>
+</html>
