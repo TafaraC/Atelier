@@ -15,13 +15,13 @@ def panel(app):
         return
     win=tk.Toplevel(app)
     app.cloud_panel=win
-    win.title("Atelier · Collaboration")
+    win.title("Game Studio · Collaboration")
     frame=ttk.Frame(win,padding=16)
     frame.pack(fill="both",expand=True)
     endpoint=tk.StringVar(value=app.store.setting("endpoint","http://127.0.0.1:8462"))
     account=tk.StringVar(value=app.store.setting("account",""))
     password=tk.StringVar()
-    note=tk.StringVar(value="Connect to your Atelier service")
+    note=tk.StringVar(value="Connect to your Game Studio service")
     token=""
     logged_endpoint=""
     for label,var in [("Service URL",endpoint),("Account",account),("Password",password)]:

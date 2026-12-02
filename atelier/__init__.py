@@ -1,1 +1,1 @@
-"""Atelier game design studio."""
+"""Game Studio."""

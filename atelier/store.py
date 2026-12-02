@@ -104,7 +104,7 @@ def clone(doc):
 class Store:
     def __init__(self, path=None):
         if path is None:
-            home = Path(os.environ.get("ATELIER_HOME") or Path.home() / ".atelier")
+            home = Path(os.environ.get("GAME_STUDIO_HOME") or os.environ.get("ATELIER_HOME") or Path.home() / ".atelier")
             home.mkdir(parents=True, exist_ok=True)
             path = home / "studio.sqlite"
         self.db = sqlite3.connect(path)

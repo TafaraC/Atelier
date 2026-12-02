@@ -1,3 +1,4 @@
+import { exportPage, exportProject } from "./exports.js";
 import { drawBoard, resetView } from "./boards.js";
 const $ = (s) => document.querySelector(s);
 export const state = {
@@ -547,7 +548,7 @@ export function render() {
   const atLibrary = !state.doc;
   document.querySelectorAll("[data-page], nav hr, #share").forEach(n => n.hidden = atLibrary);
   if (atLibrary) {
-    document.title = "Projects · Atelier";
+    document.title = "Projects · Game Studio";
     $("#crumb").textContent = "";
     $("#status").textContent = "";
     $("#projects").setAttribute("aria-current", "page");
@@ -556,7 +557,7 @@ export function render() {
   $("#projects").removeAttribute("aria-current");
   const r = get(state.board);
   $("#crumb").textContent = get(state.doc.id).name;
-  document.title = (r?.name || get(state.doc.id).name) + " Ã‚Â· Atelier";
+  document.title = (r?.name || get(state.doc.id).name) + " · Game Studio";
   const group = Object.keys(groups).find((k) => groups[k].includes(r?.kind));
   document.querySelectorAll("[data-page]").forEach((b) => {
     if (b.dataset.page === (group || state.page))
@@ -580,6 +581,7 @@ export function render() {
     el("h1", "", r.name),
   );
   if (["level", "graph", "timeline"].includes(r.kind)) {
+    left.append(btn("Export page", () => exportPage(state.doc, r)));
     drawBoard(left, r);
     inspect(right, get(state.selected) || r);
   } else {
@@ -616,7 +618,7 @@ function projectList(main) {
     for (const p of items) {
       const entry = btn("", async () => load(await api("open", { id: p.id })), "entry");
       add(entry, el("strong", "", p.name), el("span", "", "Open"));
-      list.append(entry);
+      list.append(add(el("div", "project-export-row"), entry, btn("Export project", () => exportProject(p))));
     }
     return list;
   }
@@ -629,12 +631,6 @@ function projectList(main) {
   }
   page.append(add(el("div", "row"),
     btn("Open Ashwood example", async () => load(await api("example")))));
-}
-function download(href, name) {
-  const a = el("a");
-  a.href = href;
-  a.download = name;
-  a.click();
 }
 async function actions() {
   const commands = {
@@ -649,28 +645,18 @@ async function actions() {
       load(await api("duplicate", { id: state.doc.id })),
     "Archive / restore project": () =>
       change((rs) => (rs[state.doc.id].archived = !rs[state.doc.id].archived)),
-    "Export project archive": () =>
-      download("/export/" + state.doc.id, get(state.doc.id).name + ".atelier"),
-    "Export JSON": () => {
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(state.doc, null, 2)], {
-          type: "application/json",
-        }),
-      );
-      download(url, "project.json");
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    },
+    "Export project": () => exportProject(get(state.doc.id)),
     "Import project archive": async () => {
-      const f = await file(".atelier,.zip");
+      const f = await file(".gamestudio,.atelier,.zip");
       if (f) load(await api("import", { archive: await base64(f) }));
     },
     "Close local app": async () => {
-      if (confirm("Stop this Atelier launcher?")) {
+      if (confirm("Stop this Game Studio launcher?")) {
         await api("quit");
         document.body.replaceChildren(
           add(
             el("main", "page"),
-            el("h1", "", "Atelier closed"),
+            el("h1", "", "Game Studio closed"),
             el("p", "", "You can close this tab."),
           ),
         );
@@ -711,7 +697,7 @@ function cloudPage(main) {
       "muted",
       session.token
         ? "Signed in as " + session.account
-        : "Connect to your Atelier service.",
+        : "Connect to your Game Studio service.",
     ),
   );
   const ops = session.token

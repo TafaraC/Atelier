@@ -17,7 +17,7 @@ class Studio(tk.Tk):
         self.plain=plain
         self.face="Segoe UI" if plain else "Garamond"
         self.illustrated=illustrated and not plain and os.name=='nt'
-        self.title("Atelier  /  Game design studio")
+        self.title("Game Studio")
         self.geometry("1260x800")
         self.configure(background="#39271c")
         self.minsize(820,520)
@@ -41,7 +41,7 @@ class Studio(tk.Tk):
         self.menus()
         shell=ttk.Frame(self,padding=(16,9),style='Cover.TFrame')
         shell.pack(fill="x")
-        ttk.Button(shell,text="Atelier",width=6,style="Brand.TButton",command=self.show_index).pack(side="left")
+        ttk.Button(shell,text="Game Studio",width=0,style="Brand.TButton",command=self.show_index).pack(side="left")
         self.heading=ttk.Label(shell,style="Project.TLabel")
         ttk.Button(shell,text="Actions",style="Cover.TButton",command=self.actions).pack(side="right",padx=(8,0))
         self.heading.pack(side="left",padx=16)
@@ -242,7 +242,7 @@ class Studio(tk.Tk):
         open_example(self)
 
     def report_callback_exception(self,exc,value,tb):
-        messagebox.showerror("Atelier",str(value) or exc.__name__,parent=self)
+        messagebox.showerror("Game Studio",str(value) or exc.__name__,parent=self)
 
     def change(self,fn):
         prev=copy.deepcopy(self.doc)
@@ -309,14 +309,14 @@ class Studio(tk.Tk):
         self.change(lambda:row.update(archived=not row.get("archived",False)))
 
     def export(self,structured=False):
-        ext=".json" if structured else ".atelier"
-        path=filedialog.asksaveasfilename(defaultextension=ext,filetypes=[("Atelier project","*"+ext)],parent=self)
+        ext=".json" if structured else ".gamestudio"
+        path=filedialog.asksaveasfilename(defaultextension=ext,filetypes=[("Game Studio project","*"+ext)],parent=self)
         if path:
             data=json.dumps(self.doc,indent=2).encode() if structured else self.store.pack(self.doc)
             Path(path).write_bytes(data)
 
     def import_file(self):
-        path=filedialog.askopenfilename(filetypes=[("Atelier archive","*.atelier *.zip")],parent=self)
+        path=filedialog.askopenfilename(filetypes=[("Game Studio archive","*.gamestudio *.atelier *.zip")],parent=self)
         if path:self.switch(clone(self.store.unpack(Path(path).read_bytes())))
 
     def show_index(self):

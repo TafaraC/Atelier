@@ -632,7 +632,10 @@ export function drawBoard(parent, board) {
   const g = svg("g", {}, surface);
   if (level) {
     for (const r of objects.filter((r) => r.map_underlay)) paint(g, r);
-    if (three) draw3d(svg("g", {}, g), objects, board).catch(report);
+    if (three) {
+      surface.geometryReady = draw3d(svg("g", {}, g), objects, board);
+      surface.geometryReady.catch(report);
+    }
     for (const r of objects.filter(
       (r) =>
         !r.map_underlay &&

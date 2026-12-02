@@ -12,8 +12,9 @@ import threading
 from contextlib import closing, ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
+from . import exports
 from .example import example_project
 from .geometry import faces
 from .properties import FIELDS
@@ -122,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length",str(len(data)))
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
-        self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'self'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -132,6 +133,29 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():return self.send_error(403)
         name=urlsplit(self.path).path.lstrip("/")
+        if name == "files":
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                store = Store()
+                with closing(store.db):
+                    doc = fetch(store, query["project"][0])["doc"]
+                    fmt = query["format"][0]
+                    if fmt == "markdown":
+                        return self.reply(exports.markdown_bundle(doc, store), "application/zip")
+                    if fmt == "print":
+                        return self.reply(exports.print_book(doc, query.get("chapter", []),
+                                          query.get("style") == ["notebook"]), "text/html; charset=utf-8")
+                    board = doc["records"][query["page"][0]]
+                    if fmt == "csv" and board["kind"] in ("graph", "timeline"):
+                        return self.reply(exports.table(doc, board), "text/csv; charset=utf-8")
+                    if fmt == "svg" and board["kind"] == "graph":
+                        return self.reply(exports.diagram(doc, board).encode(), "image/svg+xml")
+                    if fmt == "glb" and board.get("dimension") == "3D":
+                        return self.reply(exports.blockout(doc, board, float(query["scale"][0])),
+                                          "model/gltf-binary")
+                    raise ValueError("Unsupported export")
+            except (KeyError, ValueError, TypeError) as exc:
+                return self.reply({"error":str(exc)}, status=400)
         if name.startswith(("blob/","export/")):
             prefix,key=name.split("/",1)
             if not re.fullmatch("[0-9a-f]{32,64}",key):return self.send_error(404)
@@ -186,7 +210,7 @@ def launch(studio=False, browser=False):
         server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), Handler))
         url = f"http://127.0.0.1:{server.server_port}/?design=" + ("studio" if studio else "book")
         if sys.stdout:
-            print("Atelier is running at", url, flush=True)
+            print("Game Studio is running at", url, flush=True)
         process = None
         if not browser:
             for executable in app_browsers():

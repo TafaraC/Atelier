@@ -605,3 +605,6 @@ body:not(.book) .project-library > .section {
 body:not(.book) .project-library > .section { padding-bottom: 1rem; }
 .card img[src="profiles.jpg"] { object-position: 50% 62%; }
 .card img[src="history.jpg"] { object-position: 50% 58%; }
+
+.project-export-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem; }
+.project-export-row .entry { overflow-wrap:anywhere; }

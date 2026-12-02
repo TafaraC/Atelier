@@ -164,7 +164,7 @@ def main():
         ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(args.cert,args.key)
         server.socket=ctx.wrap_socket(server.socket,server_side=True)
-    print(f"Atelier service listening on {args.bind}:{server.server_port}",flush=True)
+    print(f"Game Studio service listening on {args.bind}:{server.server_port}",flush=True)
     server.serve_forever()
 
 

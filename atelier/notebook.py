@@ -35,7 +35,7 @@ def notebook_host():
     directory = Path(__file__).resolve().parent
     source = directory / "Notebook.cs"
     version = hashlib.sha256(source.read_bytes()).hexdigest()[:20]
-    cache = Path(os.environ["LOCALAPPDATA"]) / "Atelier" / "UI"
+    cache = Path(os.environ["LOCALAPPDATA"]) / "Game Studio" / "UI"
     cache.mkdir(parents=True, exist_ok=True)
     host = cache / f"Notebook-{version}.exe"
     if not host.exists():
@@ -64,7 +64,7 @@ def show_notebook(studio):
     except (OSError, ValueError, subprocess.SubprocessError):
         studio.deiconify()
         studio.illustrated = False
-        messagebox.showwarning("Atelier", "The illustrated notebook could not start. The studio index is available.",parent=studio)
+        messagebox.showwarning("Game Studio", "The illustrated notebook could not start. The studio index is available.",parent=studio)
         return
     if not action:
         studio.destroy()
