@@ -401,7 +401,7 @@ function home(main) {
     const n = rows().filter((r) => kinds.includes(r.kind)).length;
     cards.append(
       add(
-        btn("", () => go(k), "card"),
+        btn("", () => go(k), "card chapter-" + k),
         pic(k + ".jpg", ""),
         add(
           el("span"),
@@ -546,6 +546,7 @@ export function render() {
   const main = $("#main");
   main.replaceChildren();
   const atLibrary = !state.doc;
+  delete main.dataset.chapter;
   document.querySelectorAll("[data-page], nav hr, #share").forEach(n => n.hidden = atLibrary);
   if (atLibrary) {
     document.title = "Projects · Game Studio";
@@ -559,6 +560,7 @@ export function render() {
   $("#crumb").textContent = get(state.doc.id).name;
   document.title = (r?.name || get(state.doc.id).name) + " · Game Studio";
   const group = Object.keys(groups).find((k) => groups[k].includes(r?.kind));
+  main.dataset.chapter = group || state.page;
   document.querySelectorAll("[data-page]").forEach((b) => {
     if (b.dataset.page === (group || state.page))
       b.setAttribute("aria-current", "page");

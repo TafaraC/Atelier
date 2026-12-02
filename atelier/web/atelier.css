@@ -564,6 +564,9 @@ body:not(.book) {
   --solid: #386759;
   --display: "Trebuchet MS", "Segoe UI", sans-serif;
   --caption: Consolas, "Courier New", monospace;
+  --cornflower: #a0c4db;
+  --dusty-rose: #e6aca1;
+  --heather: #c5b5da;
 }
 body:not(.book) header {
   background: #182524;
@@ -586,17 +589,33 @@ body:not(.book) main {
 }
 body:not(.book) nav [aria-current="page"] {
   background: #334a44;
-  box-shadow: inset 3px 0 var(--accent);
 }
 body:not(.book) .card {
   border-color: #79897c;
   box-shadow: 0 3px #121e1b;
 }
-body:not(.book) .card img {
-  border-bottom: 3px solid #a4c4b6;
+body:not(.book) :is(.chapter-levels, [data-page="levels"], [data-chapter="levels"]) {
+  --chapter-ink: var(--cornflower);
 }
-body:not(.book) .card:nth-child(2) img { border-color: #dc987c; }
-body:not(.book) .card:nth-child(3) img { border-color: #d4b775; }
+body:not(.book) :is(.chapter-profiles, [data-page="profiles"], [data-chapter="profiles"]) {
+  --chapter-ink: var(--dusty-rose);
+}
+body:not(.book) :is(.chapter-history, [data-page="history"], [data-chapter="history"]) {
+  --chapter-ink: var(--heather);
+}
+body:not(.book) .card img {
+  border-bottom: 3px solid var(--chapter-ink);
+}
+body:not(.book) :is(.card strong, nav [data-page], main[data-chapter] .leaf > small) {
+  color: var(--chapter-ink, var(--ink));
+}
+body:not(.book) nav [aria-current="page"] {
+  box-shadow: inset 3px 0 var(--chapter-ink, var(--accent));
+}
+body:not(.book) main[data-chapter] .leaf > h1 {
+  border-bottom: 2px solid var(--chapter-ink, var(--rule));
+  padding-bottom: .24em;
+}
 body:not(.book) .hero,
 body:not(.book) .project-library > .section {
   border-bottom: 5px solid transparent;
