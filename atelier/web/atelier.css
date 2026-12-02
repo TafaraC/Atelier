@@ -552,3 +552,56 @@ body.book {
 .empty-board { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .75rem; padding: 20px; text-align: center; pointer-events: none; }
 .empty-board img { width: min(62%, 330px); height: clamp(65px, 14vh, 150px); object-fit: cover; border-radius: 5px; }
 .empty-board p { padding: 4px 10px; background: var(--paper); }
+/* Studio takes its palette and registration stripes from printed software manuals. */
+body:not(.book) {
+  --desk: #192626;
+  --paper: #233231;
+  --panel: #30403e;
+  --rule: #61736b;
+  --ink: #fff3da;
+  --muted: #c7cec0;
+  --accent: #ffcb8b;
+  --solid: #386759;
+  --display: "Trebuchet MS", "Segoe UI", sans-serif;
+  --caption: Consolas, "Courier New", monospace;
+}
+body:not(.book) header {
+  background: #182524;
+  border-bottom: 3px solid #9bb8a7;
+}
+body:not(.book) #brand {
+  color: #ffe2ac;
+  font-style: italic;
+  letter-spacing: -.06em;
+}
+body:not(.book) :is(main, .hero, .plate, .drawing, .card, .entry, button, input, select, textarea) {
+  border-radius: 3px;
+}
+body:not(.book) :is(#crumb, #status, small, nav button, .tools button, .tools select) {
+  font-family: var(--caption);
+}
+body:not(.book) main {
+  border: 1px solid var(--rule);
+  box-shadow: 3px 3px #101c1b;
+}
+body:not(.book) nav [aria-current="page"] {
+  background: #334a44;
+  box-shadow: inset 3px 0 var(--accent);
+}
+body:not(.book) .card {
+  border-color: #79897c;
+  box-shadow: 0 3px #121e1b;
+}
+body:not(.book) .card img {
+  border-bottom: 3px solid #a4c4b6;
+}
+body:not(.book) .card:nth-child(2) img { border-color: #dc987c; }
+body:not(.book) .card:nth-child(3) img { border-color: #d4b775; }
+body:not(.book) .hero,
+body:not(.book) .project-library > .section {
+  border-bottom: 5px solid transparent;
+  border-image: linear-gradient(90deg,#9bb8a7 0 60%,#deb776 60% 80%,#c98872 80%) 1;
+}
+body:not(.book) .project-library > .section { padding-bottom: 1rem; }
+.card img[src="profiles.jpg"] { object-position: 50% 62%; }
+.card img[src="history.jpg"] { object-position: 50% 58%; }

@@ -604,7 +604,7 @@ async function createProject() {
 }
 
 function projectList(main) {
-  const page = el("section", "page");
+  const page = el("section", "page project-library");
   main.append(page);
   const heading = add(el("div", "section"), el("h1", "", "Projects"),
     btn("New project", createProject, "primary"));
